@@ -1,0 +1,35 @@
+flowchart TD
+    Start(["Khởi động ESP32 (setup)<br/>Khởi tạo 11 chân GPIO, DHT22, Wi-Fi"]) --> QCreate["Tạo hàng đợi xQueue (sensorQueue)<br/>& Phân chia 2 Task trên 2 nhân"]
+
+    QCreate --> Core1["Core 1 - TaskSensors (Ưu tiên cao, 500 ms)"]
+    QCreate --> Core0["Core 0 - TaskNetwork (Ưu tiên chuẩn)"]
+
+    subgraph C1["Luồng An toàn & Cảm biến cục bộ (Core 1 - Độc lập Internet)"]
+        Core1 --> ReadS["Đọc MQ-2 (GPIO 34), LDR (GPIO 35),<br/>PIR (GPIO 13), Flame IR (GPIO 27)"]
+        ReadS --> Filter["Lọc trung bình trượt MQ-2 (N = 10)"]
+        Filter --> DhtChk{"Đủ chu kỳ >= 2000 ms<br/>đọc DHT22 (GPIO 4)?"}
+        DhtChk -- "Có" --> ReadDht["Đọc Temp/Hum & bỏ qua nếu NaN"]
+        DhtChk -- "Chưa" --> GasChk
+        ReadDht --> GasChk
+
+        GasChk{"Nhánh [1]: Gas lọc >= 1800?"}
+        GasChk -- "Có (Nghi rò Gas)" --> GasAct["Hú còi Piezo (GPIO 23)<br/>Đặt relayLocked = true<br/>(KHÓA toàn bộ lệnh đóng/ngắt Relay)"]
+        GasChk -- "Không (< 1500 tắt khóa)" --> FireChk{"Nhánh [2]: Lửa IR = LOW<br/>hoặc Temp > 45°C<br/>(và KHÔNG có Gas)?"}
+
+        FireChk -- "Có (Cháy/Quá nhiệt)" --> FireAct["Hú còi Piezo (GPIO 23)<br/>Ngắt kênh khẩn Relay 4 (GPIO 22)"]
+        FireChk -- "Không" --> AutoChk["Kiểm tra Chống trộm (Away + PIR)<br/>& Tự động hóa Đèn/Quạt (Hysteresis)<br/>Tắt còi khi hết mọi báo động"]
+
+        GasAct --> PushQ["Gửi SensorPacket mới nhất<br/>qua xQueueOverwrite(sensorQueue)"]
+        FireAct --> PushQ
+        AutoChk --> PushQ
+        PushQ --> Core1
+    end
+
+    subgraph C0["Luồng Mạng & Giao tiếp MQTT (Core 0)"]
+        Core0 --> RecvQ["Nhận SensorPacket từ xQueueReceive"]
+        RecvQ --> NetChk{"Wi-Fi & MQTT Broker<br/>đang kết nối?"}
+        NetChk -- "Có" --> Pub["Đóng gói JSON<br/>Publish Telemetry (QoS 0)<br/>hoặc Alarm (QoS 1) + nhận lệnh Control"]
+        NetChk -- "Mất mạng WAN" --> Spiffs["Đệm nhật ký cảnh báo vào SPIFFS<br/>Tự thử kết nối lại / LWT offline"]
+        Pub --> Core0
+        Spiffs --> Core0
+    end

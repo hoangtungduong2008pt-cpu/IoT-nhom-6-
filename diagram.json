@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "author": "Nhom 06 - KHMT02 - K21 (IT6217 HaUI)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 40, "left": 20, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -110, "left": -150, "attrs": { "temperature": "29", "humidity": "68" } },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir1", "top": 20, "left": -190, "attrs": {} },
+    { "type": "wokwi-slide-switch", "id": "flame1", "top": 150, "left": -170, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "mq2", "top": 230, "left": -180, "attrs": {} },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr1", "top": 330, "left": -210, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_light", "top": -40, "left": 250, "attrs": { "color": "yellow", "label": "Relay1_Den" } },
+    { "type": "wokwi-led", "id": "led_fan", "top": 30, "left": 250, "attrs": { "color": "cyan", "label": "Relay2_Quat" } },
+    { "type": "wokwi-led", "id": "led_sock", "top": 100, "left": 250, "attrs": { "color": "green", "label": "Relay3_OCam" } },
+    { "type": "wokwi-led", "id": "led_emerg", "top": 170, "left": 250, "attrs": { "color": "red", "label": "Relay4_Khan" } },
+    { "type": "wokwi-led", "id": "led_ir", "top": 240, "left": 250, "attrs": { "color": "blue", "label": "IR_Blaster" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 310, "left": 230, "attrs": { "volume": "0.3" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": -2, "left": 180, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 68, "left": 180, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 138, "left": 180, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r4", "top": 208, "left": 180, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r5", "top": 278, "left": 180, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:4", "green", [] ],
+
+    [ "pir1:VCC", "esp:5V", "red", [] ],
+    [ "pir1:GND", "esp:GND.1", "black", [] ],
+    [ "pir1:OUT", "esp:13", "orange", [] ],
+
+    [ "flame1:1", "esp:GND.1", "black", [] ],
+    [ "flame1:2", "esp:27", "purple", [] ],
+
+    [ "mq2:VCC", "esp:3V3", "red", [] ],
+    [ "mq2:GND", "esp:GND.1", "black", [] ],
+    [ "mq2:SIG", "esp:34", "gold", [] ],
+
+    [ "ldr1:VCC", "esp:3V3", "red", [] ],
+    [ "ldr1:GND", "esp:GND.1", "black", [] ],
+    [ "ldr1:AO", "esp:35", "cyan", [] ],
+
+    [ "esp:18", "r1:1", "yellow", [] ],
+    [ "r1:2", "led_light:A", "yellow", [] ],
+    [ "led_light:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:19", "r2:1", "cyan", [] ],
+    [ "r2:2", "led_fan:A", "cyan", [] ],
+    [ "led_fan:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:21", "r3:1", "green", [] ],
+    [ "r3:2", "led_sock:A", "green", [] ],
+    [ "led_sock:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:22", "r4:1", "red", [] ],
+    [ "r4:2", "led_emerg:A", "red", [] ],
+    [ "led_emerg:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:25", "r5:1", "blue", [] ],
+    [ "r5:2", "led_ir:A", "blue", [] ],
+    [ "led_ir:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:23", "bz1:2", "magenta", [] ],
+    [ "bz1:1", "esp:GND.3", "black", [] ]
+  ],
+  "dependencies": {}
+}
